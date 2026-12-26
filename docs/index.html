@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="midnight" data-mode="dark">
+<html lang="ar-u-nu-latn" dir="rtl" data-theme="midnight" data-mode="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -177,6 +177,8 @@ try{
     --rim:rgba(255,255,255,0.14);
   }
 
+  @font-face{ font-family:"MiqatnaDigits"; src:local("Roboto"),local("Arial"),local("Helvetica Neue"),local("Segoe UI");
+    unicode-range:U+0030-0039; font-weight:100 900; font-style:normal; }
   @font-face{ font-family:"Fontone"; src:url("fontone.woff2") format("woff2");
     font-weight:400; font-style:normal; font-display:swap; }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -186,7 +188,7 @@ try{
     background:
       radial-gradient(900px 470px at 50% -12%, var(--glow) 0%, transparent 62%),
       linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
-    font-family:"Fontone","Noto Naskh Arabic","Droid Arabic Naskh","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-family:"MiqatnaDigits","Fontone","Noto Naskh Arabic","Droid Arabic Naskh","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
     -webkit-font-smoothing:antialiased;
     padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + var(--navH) + 26px);
     transition:background .35s, color .35s;
@@ -968,7 +970,7 @@ try{
         <div class="credit-rule" aria-hidden="true"></div>
         <div class="credit-powered" dir="ltr">Powered by</div>
         <div class="credit-name" dir="ltr">Ahmed Yassine Mansour</div>
-        <div class="credit-ver">نسخة الويب 1.13</div>
+        <div class="credit-ver">نسخة الويب 1.15</div>
         <div class="credit-osm" dir="ltr">© OpenStreetMap contributors · ODbL</div>
       </div>
       <div class="socials"><a class="social-link" href="#" data-fb aria-label="فيسبوك" title="فيسبوك"><img src="icon-facebook.png" alt=""></a><a class="social-link" href="#" data-gh aria-label="GitHub" title="GitHub"><img src="icon-github.png" alt=""></a></div>
@@ -982,7 +984,7 @@ try{
     <p class="page-sub">حصن المسلم — اضغط على البطاقة مع كل مرة تقرأ فيها الذكر، ويُحفظ تقدّمك لليوم تلقائيًا.</p>
     <div class="seg" id="azSeg"></div>
     <div class="az-progress">
-      <span class="txt" id="azTxt">٠ / ٠</span>
+      <span class="txt" id="azTxt">0 / 0</span>
       <div class="bar"><i id="azBar"></i></div>
       <button class="ghost-btn" id="azReset">تصفير اليوم</button>
     </div>
@@ -1088,6 +1090,7 @@ try{
   <div class="grab"></div>
   <h3 id="updTitle"></h3>
   <p class="upd-ver" id="updVer"></p>
+  <p class="upd-notes" id="updSize" style="margin-top:-4px"></p>
   <p class="upd-notes" id="updNotes"></p>
   <div class="upd-perm" id="updPerm">
     <p>حتى يثبّت التطبيق تحديثاته بنفسه، يحتاج إذنًا من الهاتف مرة واحدة:
@@ -1265,6 +1268,12 @@ const ICONS = {
   star:'<path d="M12 2l2.4 5.6L20 5l-2.6 5.6L22 12l-4.6 1.4L20 19l-5.6-2.6L12 22l-2.4-5.6L4 19l2.6-5.6L2 12l4.6-1.4L4 5l5.6 2.6z"/>'
 };
 function icon(name){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
+function westDigits(v){ return String(v).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) & 15)); }
+(function(){ const fix=n=>{ if(n.nodeType===3){ if(/[\u0660-\u0669\u06f0-\u06f9]/.test(n.nodeValue)) n.nodeValue=westDigits(n.nodeValue); }
+  else if(n.nodeType===1 && !/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(n.tagName)){ n.childNodes.forEach(fix); } };
+  fix(document.body);
+  new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") fix(m.target); else m.addedNodes.forEach(fix); }))
+    .observe(document.body,{subtree:true,childList:true,characterData:true}); })();
 function el(id){ return document.getElementById(id); }
 function bridge(fn){
   try{ if(typeof Android !== "undefined" && Android) return fn(Android); }catch(e){}
@@ -1329,7 +1338,7 @@ let S = JSON.parse(JSON.stringify(DEFAULTS));
 if(["midnight","lavender","obsidian","burgundy","ocean","ivory"].indexOf(S.theme) < 0){ S.theme = "midnight"; S.appearance = "dark"; }
 if(["auto","on","off"].indexOf(S.ramadan) < 0) S.ramadan = "auto";
 if(!S.friday || typeof S.friday !== "object") S.friday = JSON.parse(JSON.stringify(DEFAULTS.friday));
-/* ترحيل للإعدادات المحفوظة قبل إضافة المذهب: ظلّ ١ يصبح المالكي الأساسي */
+/* ترحيل للإعدادات المحفوظة قبل إضافة المذهب: ظلّ 1 يصبح المالكي الأساسي */
 if(!MADHHABS[S.madhhab]) S.madhhab = S.asr === 2 ? "hanafi" : "maliki";
 S.asr = MADHHABS[S.madhhab].asr;
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
@@ -1620,7 +1629,7 @@ function closeKahf(){ el("kahfBackdrop").classList.remove("show"); el("kahfSheet
 
 function buildAlarms(){
   const c = city(), now = Date.now(), out = [], base0 = tnDayStart(now);
-  for(let i = 0; i < 7; i++){
+  for(let i = 0; i < 14; i++){
     const dayStart = base0 + i*86400000;
     const p = tnParts(dayStart + 12*3600000);
     const tt = prayerTimes(p.y, p.m, p.d, c, S.method, S.asr);
@@ -1661,8 +1670,9 @@ function buildAlarms(){
 }
 let lastScheduleKey = "";
 function scheduleIfNeeded(force){
+  const exactOk = bridge(a => a.canScheduleExact ? !!a.canScheduleExact() : true);
   const key = JSON.stringify([S.cityId,S.custom,S.method,S.asr,S.adhan,S.mode,S.voice,S.pre,S.vibrate,
-    S.respectDnd,S.per,S.quiet,S.friday,tnDateKey()]);
+    S.respectDnd,S.per,S.quiet,S.friday,tnDateKey(),exactOk]);
   if(!force && key === lastScheduleKey) return;
   lastScheduleKey = key;
   sendWidget();
@@ -2380,8 +2390,8 @@ function renderSettings(){
       </div>
       <div class="set-block">
         <p class="cap">نظام الوقت</p><p class="desc"></p>
-        ${chipRow(`<button class="chip${!S.h12?" on":""}" data-clock="24">٢٤ ساعة</button>
-                   <button class="chip${S.h12?" on":""}" data-clock="12">١٢ ساعة</button>`)}
+        ${chipRow(`<button class="chip${!S.h12?" on":""}" data-clock="24">24 ساعة</button>
+                   <button class="chip${S.h12?" on":""}" data-clock="12">12 ساعة</button>`)}
       </div>
     </div>
   </section>
@@ -2449,9 +2459,9 @@ function renderSettings(){
         <div class="set-block">
           <div class="time-row">
             <div class="time-box"><label>تبدأ على الساعة</label>
-              <input type="time" id="quietStart" value="${S.quiet.start}"></div>
+              <input type="time" lang="en" dir="ltr" id="quietStart" value="${S.quiet.start}"></div>
             <div class="time-box"><label>تنتهي على الساعة</label>
-              <input type="time" id="quietEnd" value="${S.quiet.end}"></div>
+              <input type="time" lang="en" dir="ltr" id="quietEnd" value="${S.quiet.end}"></div>
           </div>
           <p class="desc" style="margin:10px 0 0">بتوقيت تونس، ويمكن للفترة أن تعبر منتصف الليل — من 23:00 إلى 05:00 مثلًا.</p>
         </div>
@@ -2475,9 +2485,9 @@ function renderSettings(){
         <p class="desc">يوم الجمعة تحلّ صلاة الجمعة محلّ الظهر في الواجهة، ويبقى الأذان في وقت الظهر كالمعتاد وبنفس إعداد تنبيهه. اترك وقت الخطبة فارغًا ليكون على وقت الظهر، أو اضبطه على وقت جامعك، وكذلك الإقامة إن شئت.</p>
         <div class="time-row">
           <div class="time-box"><label>الخطبة</label>
-            <input type="time" id="friKhutba" value="${S.friday.khutba}"></div>
+            <input type="time" lang="en" dir="ltr" id="friKhutba" value="${S.friday.khutba}"></div>
           <div class="time-box"><label>الإقامة</label>
-            <input type="time" id="friIqama" value="${S.friday.iqama}"></div>
+            <input type="time" lang="en" dir="ltr" id="friIqama" value="${S.friday.iqama}"></div>
         </div>
         <button class="ghost-btn" id="friClear" style="margin-top:10px">إرجاع الخطبة إلى وقت الظهر</button>
       </div>
@@ -2529,7 +2539,7 @@ function renderSettings(){
       <div class="socials"><a class="social-link" href="#" data-fb aria-label="فيسبوك" title="فيسبوك"><img src="icon-facebook.png" alt=""></a><a class="social-link" href="#" data-gh aria-label="GitHub" title="GitHub"><img src="icon-github.png" alt=""></a></div>
       <div style="margin-top:14px">
         <p class="cap">ما الجديد في هذا الإصدار</p>
-        <p class="desc">تحسينات في مظهر التطبيق والاستقرار والخفة. ميقاتنا يعمل دون إنترنت.</p>
+        <p class="desc">صار الأذان أثبت مع إغلاق الشاشة، ويظهر حجم التحديث قبل تنزيله، وتوحّدت الأرقام في التطبيق والموقع، مع تحسينات في الاستقرار والخفة. ميقاتنا يعمل دون إنترنت.</p>
       </div>
       <div style="margin-top:14px">
         <p class="cap">تثبيت التطبيق على هاتفك</p>
@@ -2545,7 +2555,7 @@ function renderSettings(){
         <div class="credit-rule" aria-hidden="true"></div>
         <div class="credit-powered" dir="ltr">Powered by</div>
         <div class="credit-name" dir="ltr">Ahmed Yassine Mansour</div>
-        <div class="credit-ver">نسخة الويب 1.13</div>
+        <div class="credit-ver">نسخة الويب 1.15</div>
         <div class="credit-osm" dir="ltr">© OpenStreetMap contributors · ODbL</div>
       </div>
     </div></div>
@@ -3042,10 +3052,16 @@ function updSetStatus(t){
   updStatusText = t;
   const n = el("updStatus"); if(n) n.textContent = t;
 }
+function updSizeText(info){
+  const n = Number(info && info.sizeBytes) || 0;
+  return n > 0 ? "حجم التحديث: " + (n / 1048576).toFixed(1) + " ميغابايت" : "";
+}
 function updShow(info){
   updInfo = info;
   el("updTitle").innerHTML = icon("check") + "تحديث جديد";
   el("updVer").textContent = "الإصدار " + info.versionName + " جاهز للتنزيل";
+  el("updSize").textContent = updSizeText(info);
+  el("updSize").style.display = updSizeText(info) ? "" : "none";
   el("updNotes").textContent = info.notes || "";
   el("updNotes").style.display = info.notes ? "" : "none";
   el("updNow").innerHTML = icon("check") + "حدّث توّا";
@@ -3068,7 +3084,7 @@ window.__updateEvent = function(raw){
   const btn = el("updCheck");
   if(btn){ btn.disabled = false; btn.innerHTML = icon("check") + " التحقق من التحديثات"; }
   if(ev.status === "available"){
-    updSetStatus("فما تحديث جديد: الإصدار " + ev.versionName);
+    updSetStatus("فما تحديث جديد: الإصدار " + ev.versionName + (updSizeText(ev) ? " · " + updSizeText(ev) : ""));
     if(ev.showPrompt) updShow(ev);
   } else if(ev.status === "up_to_date"){
     updSetStatus("عندك أحدث نسخة، ما فما حتى تحديث.");

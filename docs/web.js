@@ -8,7 +8,7 @@
    ============================================================ */
 (function(){
 "use strict";
-var WEB_VERSION = "1.6";
+var WEB_VERSION = "1.14";
 var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
             (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 var isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
